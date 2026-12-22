@@ -1,4 +1,4 @@
-# file-watcher-automation-template
+# cli（file-watcher-automation-template）
 
 **文件到齐 → 自动调用 WorkBuddy CLI 执行任务**（Windows / Python / 无窗口常驻）
 
@@ -411,7 +411,9 @@ while True:
 
 这些都是实际调试出来的，不是文档抄来的。抄代码时**不要改回裸调用**。
 
-## WorkBuddy CLI 无人值守的六个坑（本项目的核心内容）
+## WorkBuddy CLI 无人值守的常见坑（核心 1~6，同源 7~12）
+
+> 另一条独立记录的坑见 [docs/cli-in-thread-hang.md](docs/cli-in-thread-hang.md)：长驻守护线程内调用 CLI，Bash 工具会挂住。
 
 ### 1. `.bat` 里的中文会乱码
 
@@ -543,6 +545,7 @@ CLI 的 bash 环境 **PATH 与你自己的终端不同**（你的终端有 pytho
 - 第八版：失败退避落盘 `_trigger/_retry/<日期>.json`，修掉「某日入队失败过一次就永久不再入队」。
 - 第九版：`_popup_probe.txt` 弹窗自检探针；`watchdog` 判活加映像名校验防 pid 复用；「`exit 0` 但无产物」统一按失败处理。
 - 第十版：`notify` 的 sticky 分支加异常隔离。弹窗承担告知、不承担流程，它自身出错只留一行日志，不许打断任务主流程——起因是某业务副本把节流常量删了、函数体留着，每次弹框抛 `NameError` 被最外层 `except` 吞成一行「自动执行异常」，结果框从此永久哑火。
+- 第十一版：产物判定收紧：通配符结果按日期再核防前缀撞号；产物在别的盘时按去盘符路径比对；日期在目录名里也能识别；空壳文件不计产出并加 5 秒稳定窗口防写入中误判；执行异常落失败退避，避免同日反复重跑。
 ---
 
 ## 许可
